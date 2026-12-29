@@ -660,7 +660,7 @@ export default function App() {
               </div>
 
               <div className="pt-2 border-t border-[rgba(198,162,104,0.14)] flex flex-wrap items-center gap-2 text-xs">
-                <span className="gold-muted mr-1">生年四化（{STEMS[calc.yStem]}干）：</span>
+                <span className="gold-muted mr-1">生年四化（{STEMS[calc.zwYearStem]}干）：</span>
                 {calc.siHuaLocations.map((item) => (
                   <button
                     key={item.type + item.star}

@@ -1,4 +1,4 @@
-import { Solar } from 'lunar-javascript';
+import { LunarUtil, Solar } from 'lunar-javascript';
 
 export const STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
 export const BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
@@ -268,12 +268,10 @@ const NAYIN_JU = {
   '土': { name: '土五局', num: 5 },
 };
 function getJuFromStemBranch(stem, branch) {
-  const pairIdx = Math.floor(((stem * 6 + branch * 5) % 60) / 2);
-  // Simplified standard JiaZi NaYin element table (30 pairs)
-  const seq = '金火木土金火水土金木水土火木水金火木土金火水土金木水土火木水';
-  // Use lunar-javascript accurate NaYin via Lunar if available, else fallback
-  const elChar = seq[pairIdx % 30] || '土';
-  return NAYIN_JU[elChar];
+  const gz = STEMS[stem] + BRANCHES[branch];
+  const naYin = LunarUtil.NAYIN[gz] || '';
+  const elChar = naYin.slice(-1);
+  return NAYIN_JU[elChar] || NAYIN_JU['土'];
 }
 
 // Standard 紫微星安星法 from 局數 (2,3,4,5,6) and 農曆日 (1..30)
@@ -396,11 +394,16 @@ export function calculateAll(profile) {
   const lunarLabel = `${lunar.getYearInGanZhi()}年 ${isLeapMonth ? '閏' : ''}${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;
   const jieQiLabel = lunar.getPrevJieQi(false)?.getName() || '';
 
+  // Zi Wei uses 農曆正月初一 year stem/branch for 宮干 and 生年四化
+  const zwYearGZ = lunar.getYearInGanZhi();
+  const zwYearStem = stemIdxOf(zwYearGZ[0]);
+  const zwYearBranch = branchIdxOf(zwYearGZ[1]);
+
   // Zi Wei 命宮/身宮 (用農曆月 + 時支)
   const mingBranch = ((2 + (lunarMonthAbs - 1) - hBranch) % 12 + 12) % 12;
   const shenBranch = ((2 + (lunarMonthAbs - 1) + hBranch) % 12 + 12) % 12;
   // 五虎遁推宮干
-  const yinStemStart = ((yStem % 5) * 2 + 2) % 10;
+  const yinStemStart = ((zwYearStem % 5) * 2 + 2) % 10;
   const mingStem = (yinStemStart + ((mingBranch - 2 + 12) % 12)) % 10;
   const juObj = getJuFromStemBranch(mingStem, mingBranch);
   const zwStart = calcZiWeiBranch(juObj.num, lunarDay);
@@ -423,11 +426,12 @@ export function calculateAll(profile) {
   placeMinor(10 - hBranch, '文昌');
   placeMinor(4 + hBranch, '文曲');
 
-  const siHuaMap = SI_HUA_TABLE[yStem] || {};
+  const siHuaMap = SI_HUA_TABLE[zwYearStem] || {};
   const siHuaLocations = [];
   const palacesByBranch = {};
   for (let b = 0; b < 12; b += 1) {
-    const pIdx = ((mingBranch - b) % 12 + 12) % 12;
+    // ZW_PALACES is clockwise (命宮→父母→福德→...→兄弟), so offset = b - mingBranch
+    const pIdx = ((b - mingBranch) % 12 + 12) % 12;
     const pStem = (yinStemStart + ((b - 2 + 12) % 12)) % 10;
     const pName = ZW_PALACES[pIdx];
     [...mainStarsByBranch[b], ...minorStarsByBranch[b]].forEach((st) => {
@@ -455,7 +459,7 @@ export function calculateAll(profile) {
   const dmEl = STEM_EL[dStem];
   const supportEl = { wood: 'water', fire: 'wood', earth: 'fire', metal: 'earth', water: 'metal' }[dmEl];
   const supportRatio = (elCounts[dmEl] + elCounts[supportEl]) / elTotal;
-  const strength = supportRatio >= 0.46 ? '偏旺・宜洩秀' : supportRatio <= 0.32 ? '偏弱・宜生扶' : '中和・順勢而行';
+  const strength = supportRatio >= 0.46 ? '偏旺・宜洩秀' : (supportRatio <= 0.32 ? '偏弱・宜生扶' : '中和・順勢而行');
 
   return {
     city,
@@ -468,6 +472,8 @@ export function calculateAll(profile) {
     dStem,
     yStem,
     yBranch,
+    zwYearStem,
+    zwYearBranch,
     elCounts,
     elTotal,
     strength,
