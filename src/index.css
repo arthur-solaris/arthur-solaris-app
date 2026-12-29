@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(30, 62, 49, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 86% 8%, rgba(198, 162, 104, 0.12) 0%, transparent 36%),
+    #070D0B;
+  color: #F4F1EA;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.font-serif-tc {
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, "Times New Roman", serif;
+}
+.gold-text { color: #D6B479; }
+.gold-muted { color: #C6A268; }
+.stone-muted { color: rgba(244, 241, 234, 0.66); }
+
+.surface-card {
+  background: linear-gradient(180deg, rgba(16, 28, 23, 0.96) 0%, rgba(11, 20, 17, 0.98) 100%);
+  border: 1px solid rgba(198, 162, 104, 0.22);
+}
+.surface-card-soft {
+  background: rgba(12, 22, 18, 0.85);
+  border: 1px solid rgba(198, 162, 104, 0.16);
+}
+.surface-input {
+  background: rgba(7, 13, 11, 0.88);
+  border: 1px solid rgba(198, 162, 104, 0.28);
+  color: #F4F1EA;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.surface-input:focus {
+  border-color: #D6B479;
+  box-shadow: 0 0 0 2px rgba(214, 180, 121, 0.16);
+}
+.gold-btn {
+  background: linear-gradient(135deg, #E2C38E 0%, #C6A268 100%);
+  color: #09110E;
+  font-weight: 600;
+  transition: filter 0.2s ease, transform 0.15s ease;
+}
+.gold-btn:hover { filter: brightness(1.06); }
+.gold-btn:active { transform: translateY(1px); }
+.ghost-btn {
+  background: rgba(198, 162, 104, 0.08);
+  border: 1px solid rgba(198, 162, 104, 0.34);
+  color: #E2C38E;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.ghost-btn:hover {
+  background: rgba(198, 162, 104, 0.18);
+  border-color: #D6B479;
+}
+
+.el-wood { color: #7DD3A5; border-color: rgba(125, 211, 165, 0.35); background: rgba(125, 211, 165, 0.08); }
+.el-fire { color: #F29C79; border-color: rgba(242, 156, 121, 0.35); background: rgba(242, 156, 121, 0.08); }
+.el-earth { color: #E2C38E; border-color: rgba(226, 195, 142, 0.35); background: rgba(226, 195, 142, 0.08); }
+.el-metal { color: #E8ECF0; border-color: rgba(232, 236, 240, 0.35); background: rgba(232, 236, 240, 0.08); }
+.el-water { color: #8ABBE8; border-color: rgba(138, 187, 232, 0.35); background: rgba(138, 187, 232, 0.08); }
+
+.sh-lu   { color: #7DD3A5; border: 1px solid rgba(125, 211, 165, 0.55); background: rgba(125, 211, 165, 0.14); }
+.sh-quan { color: #E2C38E; border: 1px solid rgba(226, 195, 142, 0.55); background: rgba(226, 195, 142, 0.16); }
+.sh-ke   { color: #8ABBE8; border: 1px solid rgba(138, 187, 232, 0.55); background: rgba(138, 187, 232, 0.14); }
+.sh-ji   { color: #F29C79; border: 1px solid rgba(242, 156, 121, 0.55); background: rgba(242, 156, 121, 0.14); }
+
+.zw-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(98px, auto));
+  gap: 6px;
+}
+@media (max-width: 639px) {
+  .zw-grid {
+    grid-template-rows: repeat(4, minmax(86px, auto));
+    gap: 4px;
+  }
+}
+.zw-cell {
+  background: rgba(11, 21, 17, 0.92);
+  border: 1px solid rgba(198, 162, 104, 0.22);
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.zw-cell:hover { border-color: rgba(214, 180, 121, 0.55); background: rgba(18, 33, 27, 0.96); }
+.zw-cell.is-selected {
+  border-color: #E2C38E;
+  background: rgba(214, 180, 121, 0.14);
+  box-shadow: 0 0 0 1px rgba(226, 195, 142, 0.35), inset 0 0 24px rgba(214, 180, 121, 0.08);
+}
+.zw-cell.is-sanfang {
+  border-color: rgba(125, 211, 165, 0.65);
+  background: rgba(125, 211, 165, 0.07);
+}
+.zw-center {
+  grid-column: 2 / 4;
+  grid-row: 2 / 4;
+  background: radial-gradient(circle at 50% 45%, rgba(28, 48, 39, 0.72) 0%, rgba(9, 17, 14, 0.96) 100%);
+  border: 1px solid rgba(198, 162, 104, 0.32);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+}
+
+.modal-backdrop {
+  background: rgba(4, 8, 7, 0.8);
+  backdrop-filter: blur(8px);
+}
+.pb-safe {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+}
