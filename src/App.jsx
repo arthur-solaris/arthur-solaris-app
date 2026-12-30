@@ -235,8 +235,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen pb-24 md:pb-12">
-      {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-[rgba(198,162,104,0.2)] bg-[rgba(7,13,11,0.92)] backdrop-blur-md">
+      {/* Header: fixed below iOS status bar / Dynamic Island safe area */}
+      <header className="fixed top-0 inset-x-0 z-40 pt-safe border-b border-[rgba(198,162,104,0.2)] bg-[rgba(7,13,11,0.95)] backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <img src="./icon.svg" alt="ARTHUR SOLARIS" className="w-8 h-8 rounded-lg shrink-0" />
@@ -254,8 +254,9 @@ export default function App() {
             ].map(([key, label]) => (
               <button
                 key={key}
+                type="button"
                 onClick={() => setAppState((s) => ({ ...s, role: key }))}
-                className={`px-3 py-1.5 rounded-full transition ${
+                className={`px-3 py-1.5 rounded-full transition cursor-pointer ${
                   appState.role === key ? 'bg-[#D6B479] text-[#09110E] font-semibold' : 'text-[rgba(244,241,234,0.75)] hover:text-[#F4F1EA]'
                 }`}
               >
@@ -267,51 +268,52 @@ export default function App() {
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {!isStandalone && (
               <button
+                type="button"
                 onClick={handleInstallClick}
-                className="gold-btn text-xs px-2.5 py-1.5 rounded-md flex items-center gap-1"
+                className="gold-btn text-xs min-h-[36px] px-2.5 py-1.5 rounded-md flex items-center gap-1 cursor-pointer"
                 title="安裝到手機主畫面"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">安裝 App</span>
               </button>
             )}
-            <button onClick={() => setShowProfiles(true)} className="ghost-btn text-xs px-2.5 py-1.5 rounded-md flex items-center gap-1.5">
+            <button type="button" onClick={() => setShowProfiles(true)} className="ghost-btn text-xs min-h-[36px] px-2.5 py-1.5 rounded-md flex items-center gap-1.5 cursor-pointer">
               <Users className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">檔案庫</span>
               <span className="px-1.5 rounded bg-[rgba(214,180,121,0.2)] text-[#E2C38E]">{appState.profiles.length}</span>
             </button>
-            <button onClick={() => setShowAuth(true)} className="ghost-btn text-xs px-2.5 py-1.5 rounded-md flex items-center gap-1.5">
+            <button type="button" onClick={() => setShowAuth(true)} className="ghost-btn text-xs min-h-[36px] px-2.5 py-1.5 rounded-md flex items-center gap-1.5 cursor-pointer">
               <span className={`w-2 h-2 rounded-full ${appState.auth ? 'bg-[#7DD3A5]' : 'bg-[#E2C38E]'}`} />
               <span>{appState.auth ? appState.auth.badge : '試用中'}</span>
             </button>
           </div>
         </div>
-
-        <div className="lg:hidden border-t border-[rgba(198,162,104,0.12)] px-3 py-1.5 bg-[rgba(9,17,14,0.92)]">
-          <div className="max-w-6xl mx-auto flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
-            <span className="text-xs text-[rgba(244,241,234,0.5)] mr-1 shrink-0">視角：</span>
-            {[
-              ['client', '客戶自助'],
-              ['vip', 'VIP 報告'],
-              ['advisor', '顧問工作台'],
-            ].map(([key, label]) => (
-              <button
-                key={key}
-                onClick={() => setAppState((s) => ({ ...s, role: key }))}
-                className={`text-xs px-3 py-1 rounded-full border transition ${
-                  appState.role === key
-                    ? 'bg-[#D6B479] border-[#D6B479] text-[#09110E] font-semibold'
-                    : 'border-[rgba(198,162,104,0.22)] text-[rgba(244,241,234,0.78)]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-3 sm:px-6 pt-4 space-y-4">
+      <main className="max-w-6xl mx-auto px-3 sm:px-6 main-header-offset space-y-4">
+        {/* Mobile Role Switcher (scrolls naturally with content to preserve viewport space) */}
+        <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto whitespace-nowrap py-1 -mx-1 px-1">
+          <span className="text-xs text-[rgba(244,241,234,0.55)] mr-1 shrink-0">視角：</span>
+          {[
+            ['client', '客戶自助'],
+            ['vip', 'VIP 報告'],
+            ['advisor', '顧問工作台'],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setAppState((s) => ({ ...s, role: key }))}
+              className={`text-xs min-h-[34px] px-3.5 py-1.5 rounded-full border transition cursor-pointer shrink-0 ${
+                appState.role === key
+                  ? 'bg-[#D6B479] border-[#D6B479] text-[#09110E] font-semibold'
+                  : 'border-[rgba(198,162,104,0.26)] bg-[rgba(12,22,18,0.85)] text-[rgba(244,241,234,0.82)]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         {/* Status strip */}
         <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-[rgba(198,162,104,0.08)] border border-[rgba(198,162,104,0.22)] text-xs">
           <span className="text-[rgba(244,241,234,0.85)]">{roleDescs[appState.role]}</span>
@@ -1064,7 +1066,7 @@ export default function App() {
 
       {/* Profiles Modal */}
       {showProfiles && (
-        <div onClick={() => setShowProfiles(false)} className="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div onClick={() => setShowProfiles(false)} className="fixed inset-0 z-50 modal-backdrop modal-safe-pad flex items-center justify-center px-4">
           <div onClick={(e) => e.stopPropagation()} className="surface-card rounded-xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
             <div className="px-5 py-4 border-b border-[rgba(198,162,104,0.18)] flex items-center justify-between">
               <div>
@@ -1122,7 +1124,7 @@ export default function App() {
 
       {/* Install PWA Guide Modal */}
       {showInstall && (
-        <div onClick={() => setShowInstall(false)} className="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div onClick={() => setShowInstall(false)} className="fixed inset-0 z-50 modal-backdrop modal-safe-pad flex items-center justify-center px-4">
           <div onClick={(e) => e.stopPropagation()} className="surface-card rounded-xl w-full max-w-md p-5 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3">
@@ -1164,7 +1166,7 @@ export default function App() {
 
       {/* Auth Modal */}
       {showAuth && (
-        <div onClick={() => setShowAuth(false)} className="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div onClick={() => setShowAuth(false)} className="fixed inset-0 z-50 modal-backdrop modal-safe-pad flex items-center justify-center px-4">
           <div onClick={(e) => e.stopPropagation()} className="surface-card rounded-xl w-full max-w-md p-5 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
