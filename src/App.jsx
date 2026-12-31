@@ -44,11 +44,34 @@ import {
   updateDoc,
 } from './lib/firebase.js';
 
-const STORAGE_KEY = 'arthur_solaris_pwa_v1';
+const LEGACY_STORAGE_KEY = 'arthur_solaris_pwa_v1';
+const GUEST_STORAGE_KEY = 'arthur_solaris_guest_v2';
 
-function loadInitialState() {
+const GUEST_DEFAULT_PROFILE = {
+  id: 'guest_sample',
+  name: '試用範例命盤（點「修改生辰」輸入您的資料）',
+  date: '1988-06-15',
+  time: '09:30',
+  city: 'taipei',
+  gender: 'M',
+  execMemo: '',
+  palaceNotes: {},
+};
+
+function makeFreshGuestState(tab = 'bazi') {
+  return {
+    role: 'client',
+    tab,
+    activeId: GUEST_DEFAULT_PROFILE.id,
+    profiles: [{ ...GUEST_DEFAULT_PROFILE, palaceNotes: {} }],
+  };
+}
+
+function loadInitialGuestState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    // Purge legacy unisolated cache so previous logged-in personal charts never leak when logged out
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    const raw = localStorage.getItem(GUEST_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
@@ -61,18 +84,13 @@ function loadInitialState() {
       }
     }
   } catch {}
-  return {
-    role: 'client',
-    tab: 'bazi',
-    activeId: 'p1',
-    profiles: DEFAULT_PROFILES,
-  };
+  return makeFreshGuestState();
 }
 
 const deg2rad = (d) => (d * Math.PI) / 180;
 
 export default function App() {
-  const [appState, setAppState] = useState(loadInitialState);
+  const [appState, setAppState] = useState(loadInitialGuestState);
   const [fbUser, setFbUser] = useState(null);
   const [memberDoc, setMemberDoc] = useState(null);
   const [authReady, setAuthReady] = useState(false);
@@ -104,6 +122,7 @@ export default function App() {
   const isAdvisor = isPrincipalUser(fbUser);
   const memberTier = memberDoc?.tier === 'vip' ? 'vip' : 'member';
   const hasVipAccess = isAdvisor || (Boolean(fbUser) && memberTier === 'vip');
+  const isVipLocked = appState.role === 'vip' && !hasVipAccess;
 
   const activeProfile = useMemo(
     () => appState.profiles.find((p) => p.id === appState.activeId) || appState.profiles[0],
@@ -117,15 +136,17 @@ export default function App() {
     setSelectedLuckIdx(null);
   }, [activeProfile]);
 
+  // Persist to guest localStorage ONLY while unauthenticated (never leak signed-in cloud profiles!)
   useEffect(() => {
+    if (!authReady || fbUser) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify({
         tab: appState.tab,
         activeId: appState.activeId,
         profiles: appState.profiles,
       }));
     } catch {}
-  }, [appState.tab, appState.activeId, appState.profiles]);
+  }, [authReady, fbUser, appState.tab, appState.activeId, appState.profiles]);
 
   // Enforce role access whenever auth/tier changes
   useEffect(() => {
@@ -315,9 +336,15 @@ export default function App() {
   const handleSignOut = async () => {
     try {
       await signOutUser();
-      setAppState((s) => ({ ...s, role: 'client' }));
+      try {
+        localStorage.removeItem(GUEST_STORAGE_KEY);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      } catch {}
+      setAppState((s) => makeFreshGuestState(s.tab));
       setShowAuth(false);
-      notify('已登出，切換回本機自助試用模式');
+      setShowProfiles(false);
+      setShowInput(false);
+      notify('已登出並清除畫面個人檔案，切換回自助試用模式');
     } catch {
       notify('登出失敗，請稍後再試');
     }
@@ -704,7 +731,9 @@ export default function App() {
           </section>
         )}
 
-        {/* Birth Summary & Collapsible Form */}
+        {/* Birth Summary, Tabs & Chart Panels (hidden when VIP view is locked) */}
+        {!isVipLocked && (
+          <>
         <section className="surface-card rounded-xl overflow-hidden">
           <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(198,162,104,0.14)]">
             <div className="flex items-center gap-3 min-w-0">
@@ -1747,9 +1776,12 @@ export default function App() {
             )}
           </section>
         )}
+          </>
+        )}
       </main>
 
       {/* Mobile Bottom Nav */}
+      {!isVipLocked && (
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-[rgba(198,162,104,0.24)] bg-[rgba(7,13,11,0.96)] backdrop-blur-md pb-safe">
         <div className="grid grid-cols-4 h-16">
           {[
@@ -1779,6 +1811,7 @@ export default function App() {
           })}
         </div>
       </nav>
+      )}
 
       {/* Profiles Modal */}
       {showProfiles && (
